@@ -12,6 +12,7 @@ enum ProfileMenuAction {
   appTour,
   helpSupport,
   feedback,
+  checkUpdates,
   aboutApp,
   aboutUs,
   privacyPolicy,
@@ -48,6 +49,8 @@ class _ProfileMenuSheet extends StatelessWidget {
           'Send feedback', 'Ideas, problems, praise'),
     ],
     [
+      (ProfileMenuAction.checkUpdates, Icons.system_update_rounded,
+          'Check for updates', 'Get the latest version from Google Play'),
       (ProfileMenuAction.aboutApp, Icons.info_outline_rounded,
           'About the app', null),
       (ProfileMenuAction.aboutUs, Icons.groups_outlined, 'About us', null),

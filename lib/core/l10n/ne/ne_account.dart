@@ -335,4 +335,19 @@ const Map<String, String> neAccount = {
   'Contact support': 'सहयोगका लागि सम्पर्क गर्नुहोस्',
   'Report a problem': 'समस्या बताउनुहोस्',
   'Tell us what went wrong': 'के बिग्रियो हामीलाई भन्नुहोस्',
+
+  // ---------------------------------------------------------------------------
+  // App updates
+  // ---------------------------------------------------------------------------
+  'Check for updates': 'अपडेट जाँच गर्नुहोस्',
+  'Get the latest version from Google Play':
+      'Google Play बाट नयाँ संस्करण लिनुहोस्',
+  'Checking for updates…': 'अपडेट जाँच गर्दै…',
+  'MediSathi is up to date (version {version}).':
+      'MediSathi नयाँ संस्करणमै छ (संस्करण {version})।',
+  'An update is already being installed.': 'अपडेट इन्स्टल हुँदैछ।',
+  'Updates come from your app store.': 'अपडेट तपाईंको एप स्टोरबाट आउँछ।',
+  'Could not open the Play Store.': 'Play Store खोल्न सकिएन।',
+  'A new version of MediSathi is ready.': 'MediSathi को नयाँ संस्करण तयार छ।',
+  'Restart': 'पुनः सुरु गर्नुहोस्',
 };

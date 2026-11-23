@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../medication/presentation/utils/medication_format.dart';
 import '../../../medication/presentation/widgets/medicine_avatar.dart';
 import '../../domain/entities/dose.dart';
+import 'dose_timing_card.dart';
 
 /// One scheduled dose. With [onMark] it shows Take / Skip actions;
 /// without it the tile is read-only (history).
@@ -35,7 +36,24 @@ class DoseTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = dose;
-    final (statusLabel, statusColor) = _statusStyle(d.status);
+    var (statusLabel, statusColor) = _statusStyle(d.status);
+    // Taken, but well after its time: said on the dose itself.
+    final late = DoseTiming.of(d) == DoseTiming.late;
+    if (late) {
+      statusLabel = DoseTiming.late.label.tr;
+      statusColor = AppColors.warning;
+    }
+    // Waiting past its time, or taken late: by how much.
+    final lateness = late
+        ? 'Taken {time} late'.trArgs({
+            'time': formatLateness(d.respondedAt!.difference(d.scheduledFor)),
+          })
+        : d.status == DoseStatus.due
+            ? 'Take it now · {time} late'.trArgs({
+                'time': formatLateness(
+                    DateTime.now().difference(d.scheduledFor)),
+              })
+            : null;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
@@ -80,6 +98,24 @@ class DoseTile extends StatelessWidget {
                       ' · ${MedicationFormat.label(d.intakeTiming)}',
                       style: TextStyle(color: AppColors.textSecondary),
                     ),
+                    if (lateness != null) ...[
+                      const SizedBox(height: 3),
+                      Row(children: [
+                        const Icon(Icons.watch_later_rounded,
+                            size: 15, color: AppColors.warning),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            lateness,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ]),
+                    ],
                   ],
                 ),
               ),

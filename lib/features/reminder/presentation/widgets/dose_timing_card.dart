@@ -3,8 +3,6 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../medication/presentation/utils/medication_format.dart';
-import '../../../medication/presentation/widgets/medicine_avatar.dart';
 import '../../domain/entities/dose.dart';
 
 /// How a dose went, for the dashboard chart.
@@ -57,59 +55,50 @@ enum DoseTiming {
       this == DoseTiming.waiting ? AppColors.textPrimary : Colors.white;
 }
 
+/// '45 min', '1 h 35 min': how late a dose is or was taken.
+String formatLateness(Duration d) {
+  final minutes = d.inMinutes < 0 ? 0 : d.inMinutes;
+  if (minutes < 60) return '{n} min'.trArgs({'n': minutes});
+  final hours = minutes ~/ 60;
+  final rest = minutes % 60;
+  return rest == 0
+      ? '{h} h'.trArgs({'h': hours})
+      : '{h} h {m} min'.trArgs({'h': hours, 'm': rest});
+}
+
+Map<DoseTiming, int> _countTimings(Iterable<ScheduledDose> doses) {
+  final counts = {for (final t in DoseTiming.values) t: 0};
+  for (final d in doses) {
+    final t = DoseTiming.of(d);
+    counts[t] = counts[t]! + 1;
+  }
+  return counts;
+}
+
+BoxDecoration _cardDecoration() => BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: AppColors.tertiary, width: 1.2),
+    );
+
 /// Dashboard card: how many of today's doses were taken on time, late or
-/// missed, which ones need attention, and the same split for each of the
-/// last 7 days.
+/// missed. Which dose is late is shown on the dose itself, in the list
+/// below the card.
 class DoseTimingCard extends StatelessWidget {
   /// Today's doses.
   final List<ScheduledDose> today;
 
-  /// Doses of recent days (any range that includes the last 7), or empty
-  /// while they are not loaded.
-  final List<ScheduledDose> recent;
-
-  /// Opens a medicine's details.
-  final void Function(ScheduledDose dose)? onOpen;
-
-  const DoseTimingCard({
-    super.key,
-    required this.today,
-    this.recent = const [],
-    this.onOpen,
-  });
-
-  static Map<DoseTiming, int> _count(Iterable<ScheduledDose> doses) {
-    final counts = {for (final t in DoseTiming.values) t: 0};
-    for (final d in doses) {
-      final t = DoseTiming.of(d);
-      counts[t] = counts[t]! + 1;
-    }
-    return counts;
-  }
+  const DoseTimingCard({super.key, required this.today});
 
   @override
   Widget build(BuildContext context) {
-    final counts = _count(today);
+    final counts = _countTimings(today);
     final total = today.length;
     final onTime = counts[DoseTiming.onTime]!;
-    final answered = total - counts[DoseTiming.waiting]!;
-
-    // Late, missed, or waiting past their time: the ones to act on.
-    final attention = [
-      for (final d in today)
-        if (d.status == DoseStatus.due ||
-            DoseTiming.of(d) == DoseTiming.late ||
-            DoseTiming.of(d) == DoseTiming.missed)
-          d,
-    ];
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.tertiary, width: 1.2),
-      ),
+      decoration: _cardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -136,35 +125,21 @@ class DoseTimingCard extends StatelessWidget {
             const SizedBox(height: 12),
             _Legend(counts: counts),
           ],
-          if (attention.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Text(
-              'Late or missed'.tr,
-              style: TextStyle(
-                  fontWeight: FontWeight.w700, color: AppColors.textPrimary),
-            ),
-            const SizedBox(height: 6),
-            for (final d in attention)
-              _AttentionRow(dose: d, onTap: onOpen == null ? null : () => onOpen!(d)),
-          ] else if (total > 0 && answered > 0) ...[
-            const SizedBox(height: 12),
-            Row(children: [
-              const Icon(Icons.thumb_up_alt_rounded,
-                  size: 18, color: AppColors.success),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Nothing late or missed today. Well done!'.tr,
-                  style: TextStyle(color: AppColors.textPrimary),
-                ),
-              ),
-            ]),
-          ],
-          _WeekChart(recent: recent),
         ],
       ),
     );
   }
+}
+
+/// Dashboard card: on time / late / missed for each of the last 7 days.
+/// Takes no space until there is something to show.
+class DoseWeekCard extends StatelessWidget {
+  /// Doses of recent days (any range that includes the last 7).
+  final List<ScheduledDose> recent;
+  const DoseWeekCard({super.key, required this.recent});
+
+  @override
+  Widget build(BuildContext context) => _WeekChart(recent: recent);
 }
 
 /// One whole (the doses) split into its parts, each part its own block with
@@ -258,101 +233,6 @@ class _Legend extends StatelessWidget {
   }
 }
 
-/// One dose that is late, was taken late, or was missed.
-class _AttentionRow extends StatelessWidget {
-  final ScheduledDose dose;
-  final VoidCallback? onTap;
-  const _AttentionRow({required this.dose, this.onTap});
-
-  static String _duration(Duration d) {
-    final minutes = d.inMinutes;
-    if (minutes < 60) return '{n} min'.trArgs({'n': minutes});
-    final hours = minutes ~/ 60;
-    final rest = minutes % 60;
-    return rest == 0
-        ? '{h} h'.trArgs({'h': hours})
-        : '{h} h {m} min'.trArgs({'h': hours, 'm': rest});
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final d = dose;
-    final timing = DoseTiming.of(d);
-    final (String text, Color color, IconData icon) = switch (timing) {
-      DoseTiming.late => (
-          'Taken {time} late'.trArgs({
-            'time': _duration(d.respondedAt!.difference(d.scheduledFor)),
-          }),
-          AppColors.warning,
-          timing.icon,
-        ),
-      DoseTiming.missed => ('Missed'.tr, AppColors.error, timing.icon),
-      // Past its time but not answered yet.
-      _ => (
-          'Take it now · {time} late'.trArgs({
-            'time': _duration(DateTime.now().difference(d.scheduledFor)),
-          }),
-          AppColors.warning,
-          Icons.notifications_active_rounded,
-        ),
-    };
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            MedicineAvatar(
-                medicineType: d.medicineType, photoUrl: d.photoUrl, size: 40),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    d.medicationName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary),
-                  ),
-                  Text(
-                    '${MedicationFormat.displayTime(context, d.localTime)}'
-                    ' · ${d.dose}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontSize: 12.5, color: AppColors.textSecondary),
-                  ),
-                  const SizedBox(height: 2),
-                  // Under the name, so neither is cut short on a narrow phone.
-                  Row(children: [
-                    Icon(icon, size: 16, color: color),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        text,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                  ]),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// The last 7 days, one stacked bar per day on a shared scale.
 class _WeekChart extends StatelessWidget {
   final List<ScheduledDose> recent;
@@ -372,8 +252,7 @@ class _WeekChart extends StatelessWidget {
       byDay.putIfAbsent(d.localDate, () => []).add(d);
     }
     final perDay = [
-      for (final day in days)
-        DoseTimingCard._count(byDay[key.format(day)] ?? const []),
+      for (final day in days) _countTimings(byDay[key.format(day)] ?? const []),
     ];
     int total(Map<DoseTiming, int> c) => c.values.fold(0, (a, b) => a + b);
     final most = perDay.map(total).fold(0, (a, b) => a > b ? a : b);
@@ -387,64 +266,66 @@ class _WeekChart extends StatelessWidget {
       DoseTiming.waiting,
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: 16),
-        Divider(height: 1, color: AppColors.tertiary),
-        const SizedBox(height: 12),
-        Text(
-          'Last 7 days'.tr,
-          style: TextStyle(
-              fontWeight: FontWeight.w700, color: AppColors.textPrimary),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (final (i, day) in days.indexed)
-              Expanded(
-                child: Tooltip(
-                  triggerMode: TooltipTriggerMode.tap,
-                  message: [
-                    DateFormat.MMMEd().format(day),
-                    for (final t in order)
-                      if (perDay[i][t]! > 0) '${t.label.tr}: ${perDay[i][t]}',
-                    if (total(perDay[i]) == 0) 'No doses scheduled'.tr,
-                  ].join('\n'),
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: _barHeight,
-                        child: Align(
-                          alignment: Alignment.bottomCenter,
-                          child: _DayBar(
-                            counts: perDay[i],
-                            order: order,
-                            height: _barHeight * total(perDay[i]) / most,
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: _cardDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Last 7 days'.tr,
+            style: TextStyle(
+                fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (final (i, day) in days.indexed)
+                Expanded(
+                  child: Tooltip(
+                    triggerMode: TooltipTriggerMode.tap,
+                    message: [
+                      DateFormat.MMMEd().format(day),
+                      for (final t in order)
+                        if (perDay[i][t]! > 0) '${t.label.tr}: ${perDay[i][t]}',
+                      if (total(perDay[i]) == 0) 'No doses scheduled'.tr,
+                    ].join('\n'),
+                    child: Column(
+                      children: [
+                        SizedBox(
+                          height: _barHeight,
+                          child: Align(
+                            alignment: Alignment.bottomCenter,
+                            child: _DayBar(
+                              counts: perDay[i],
+                              order: order,
+                              height: _barHeight * total(perDay[i]) / most,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        i == 6 ? 'Today'.tr : DateFormat.E().format(day),
-                        maxLines: 1,
-                        overflow: TextOverflow.clip,
-                        softWrap: false,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight:
-                              i == 6 ? FontWeight.w700 : FontWeight.w400,
-                          color: AppColors.textSecondary,
+                        const SizedBox(height: 4),
+                        Text(
+                          i == 6 ? 'Today'.tr : DateFormat.E().format(day),
+                          maxLines: 1,
+                          overflow: TextOverflow.clip,
+                          softWrap: false,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight:
+                                i == 6 ? FontWeight.w700 : FontWeight.w400,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-          ],
-        ),
-      ],
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

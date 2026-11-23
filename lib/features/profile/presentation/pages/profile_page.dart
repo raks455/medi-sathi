@@ -6,12 +6,12 @@ import '../../../../core/constants/app_info.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_updates.dart';
 import '../../../../core/utils/external_links.dart';
 import '../../../../core/widgets/info_widgets.dart';
 import '../../../app_tour/app_tour.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../notification/data/services/push_notification_service.dart';
-import '../../../wellness/presentation/widgets/mood_check_in_card.dart';
 import '../../../womens_health/presentation/cubit/womens_health_cubits.dart';
 import '../../../womens_health/presentation/widgets/cycle_status_card.dart';
 import '../cubit/profile_cubit.dart';
@@ -39,6 +39,8 @@ class _ProfilePageState extends State<ProfilePage> {
         context.push(AppRoutes.help);
       case ProfileMenuAction.feedback:
         context.push(AppRoutes.feedback);
+      case ProfileMenuAction.checkUpdates:
+        await AppUpdates.checkManually(context);
       case ProfileMenuAction.aboutApp:
         context.push(AppRoutes.aboutApp);
       case ProfileMenuAction.aboutUs:

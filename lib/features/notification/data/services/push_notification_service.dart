@@ -142,8 +142,8 @@ class PushNotificationServiceImpl implements PushNotificationService {
       _active = true;
       final token = await messaging.getToken();
       if (token != null) await _sendToken(token);
-    } catch (e) {
-      debugPrint('Push registration failed: $e');
+    } catch (_) {
+      // Reminders are an extra: the app works without them.
     }
   }
 
@@ -157,8 +157,8 @@ class PushNotificationServiceImpl implements PushNotificationService {
           .unregisterDevice(token)
           // Sign-out waits for this, so do not hang on a sleeping server.
           .timeout(const Duration(seconds: 5));
-    } catch (e) {
-      debugPrint('Push unregistration failed: $e');
+    } catch (_) {
+      // The token is deleted below either way.
     }
     try {
       // Invalidates the token on Firebase's side too, so even if the call
@@ -316,8 +316,8 @@ class PushNotificationServiceImpl implements PushNotificationService {
                 ),
         ),
       );
-    } catch (e) {
-      debugPrint('Could not show reminder notification: $e');
+    } catch (_) {
+      // The on-screen alert has been shown already.
     }
   }
 }

@@ -11,7 +11,11 @@ import '../cubit/wellness_cubits.dart';
 /// Dashboard card: "How are you feeling right now?" with five moods, then
 /// today's answer and the last seven days.
 class MoodCheckInCard extends StatefulWidget {
-  const MoodCheckInCard({super.key});
+  /// Once today's mood is given, shrink to a single line (emoji, mood,
+  /// "Update") without the details and the week. For the top of the
+  /// dashboard, where it must not push the medicines down.
+  final bool compact;
+  const MoodCheckInCard({super.key, this.compact = false});
 
   @override
   State<MoodCheckInCard> createState() => _MoodCheckInCardState();
@@ -47,6 +51,34 @@ class _MoodCheckInCardState extends State<MoodCheckInCard> {
       builder: (context, state) {
         final today = state.today;
         final asking = today == null || _changing;
+        if (widget.compact && !asking) {
+          return InfoCard(
+            padding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
+            children: [
+              Row(children: [
+                Text(today.mood.emoji, style: const TextStyle(fontSize: 26)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Today you feel {mood}'.trArgs({
+                      'mood': today.mood.localizedLabel.toLowerCase(),
+                    }),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: state.saving
+                      ? null
+                      : () => setState(() => _changing = true),
+                  child: Text('Update'.tr),
+                ),
+              ]),
+            ],
+          );
+        }
         return InfoCard(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
           children: [

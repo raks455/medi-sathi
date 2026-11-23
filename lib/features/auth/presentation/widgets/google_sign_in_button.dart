@@ -5,8 +5,6 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 
 /// "Continue with Google" button.
-/// TODO(release): replace the text "G" with the official Google logo asset
-/// from Google's branding guidelines.
 class GoogleSignInButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool isLoading;
@@ -27,7 +25,8 @@ class GoogleSignInButton extends StatelessWidget {
      width: 20,
       fit: BoxFit.scaleDown,
       filterQuality: FilterQuality.high,
-      semanticLabel: 'MediSathi logo'.tr,
+      // Decoration: the button's text already says "Google".
+      excludeFromSemantics: true,
     );
     return OutlinedButton(
       onPressed: isLoading ? null : onPressed,

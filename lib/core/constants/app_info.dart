@@ -1,6 +1,6 @@
 /// Public details about the app shown on the About, Help and legal screens.
 ///
-/// TODO: replace the placeholder contact details before publishing.
+/// Keep the contact details in sync with the pages in website/.
 class AppInfo {
   AppInfo._();
 
@@ -11,14 +11,14 @@ class AppInfo {
   static const publisher = 'MediSathi Team';
   static const country = 'Nepal';
 
-  static const supportEmail = 'support@medisathi.app';
-  static const feedbackEmail = 'support@medisathi.app';
-  static const privacyEmail = 'support@medisathi.app';
+  static const supportEmail = 'rakshyabastola32@gmail.com';
+  static const feedbackEmail = 'rakshyabastola32@gmail.com';
+  static const privacyEmail = 'rakshyabastola32@gmail.com';
 
   /// Hosted copies of the legal pages (the Play Console asks for a public
-  /// privacy policy URL). Leave empty until they are online.
-  static const privacyPolicyUrl = '';
-  static const termsUrl = '';
+  /// privacy policy URL). Served by Firebase Hosting from website/.
+  static const privacyPolicyUrl = 'https://medisathi-2a3a7.web.app/privacy';
+  static const termsUrl = 'https://medisathi-2a3a7.web.app/terms';
 
   /// Date the current legal texts take effect.
   static const legalLastUpdated = 'November 18, 2026';

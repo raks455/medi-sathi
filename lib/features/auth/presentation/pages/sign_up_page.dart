@@ -41,7 +41,8 @@ class _SignUpPageState extends State<SignUpPage> {
   }
 
   /// Play Store policy: the user must accept the Terms and Privacy Policy
-  /// before an account is created, whichever way they sign up.
+  /// before an account is created. The form asks with this checkbox;
+  /// "Continue with Google" shows the notice under its button instead.
   bool _checkConsent() {
     if (_agreedToTerms) return true;
     setState(() => _showTermsError = true);
@@ -149,15 +150,17 @@ class _SignUpPageState extends State<SignUpPage> {
                           const SizedBox(height: 20),
                           GoogleSignInButton(
                             isLoading: loading && state.viaGoogle,
+                            // Not tied to the checkbox of the form above:
+                            // that one belongs to "Create account". Here
+                            // the notice below the button is the consent.
                             onPressed: loading
                                 ? null
-                                : () {
-                                    if (!_checkConsent()) return;
-                                    context
-                                        .read<AuthBloc>()
-                                        .add(const GoogleSignInRequested());
-                                  },
+                                : () => context
+                                    .read<AuthBloc>()
+                                    .add(const GoogleSignInRequested()),
                           ),
+                          const SizedBox(height: 10),
+                          const LegalNotice(),
                           const SizedBox(height: 16),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,

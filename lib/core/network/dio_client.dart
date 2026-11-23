@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 
 import '../../features/auth/data/datasources/auth_token_storage.dart';
 import '../constants/api_constants.dart';
@@ -22,17 +21,5 @@ class DioClient {
     ));
 
     dio.interceptors.add(AuthInterceptor(tokenStorage: tokenStorage, dio: dio));
-
-    if (kDebugMode) {
-      // Logs method + URL + status only (bodies off so passwords never print).
-      dio.interceptors.add(LogInterceptor(
-        request: true,
-        requestHeader: false,
-        requestBody: false,
-        responseHeader: false,
-        responseBody: false,
-        error: true,
-      ));
-    }
   }
 }

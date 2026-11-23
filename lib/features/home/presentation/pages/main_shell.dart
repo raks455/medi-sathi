@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/utils/app_updates.dart';
 import '../../../notification/presentation/widgets/reminder_alert_dialog.dart';
 import '../../../app_tour/app_tour.dart';
 import '../../../app_tour/app_tour_service.dart';
@@ -74,6 +75,11 @@ class _MainShellState extends State<MainShell> {
     // had a moment to load.
     if (!widget.tour.completed) {
       Future.delayed(const Duration(milliseconds: 900), _showFirstTour);
+    } else {
+      // Not during the first tour: one prompt at a time.
+      Future.delayed(const Duration(seconds: 3), () {
+        if (mounted) AppUpdates.checkOnLaunch(context);
+      });
     }
   }
 

@@ -1,5 +1,4 @@
 import 'package:dartz/dartz.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/error/failures.dart';
@@ -28,13 +27,11 @@ class PrescriptionScanRepositoryImpl implements PrescriptionScanRepository {
       final medicines = parser.parse(await scanner.readLines(path));
       return Right(PrescriptionScan(medicines: medicines, imagePath: path));
     } on PlatformException catch (e) {
-      debugPrint('Scan failed: ${e.code} ${e.message}');
       final denied = e.code.contains('denied');
       return Left(ValidationFailure(denied
           ? 'Allow camera and photo access in Settings to scan.'.tr
           : 'Could not read the picture. Please try again.'.tr));
-    } catch (e) {
-      debugPrint('Scan failed: $e');
+    } catch (_) {
       // e.g. MissingPluginException on web / desktop.
       return Left(ValidationFailure(
           'Scanning is not available on this device.'.tr));

@@ -33,6 +33,7 @@ const Map<String, String> neCommon = {
 
   // ---- dashboard ----
   'Healthy habits': 'स्वस्थ बानी',
+  'At a glance': 'एकै नजरमा',
   'Water · goal reached': 'पानी · लक्ष्य पुग्यो',
   'Water · of {goal}': 'पानी · {goal} मध्ये',
   'Fasting · goal reached': 'उपवास · लक्ष्य पुग्यो',

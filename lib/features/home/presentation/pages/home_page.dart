@@ -169,31 +169,18 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   );
                 },
               ),
-              const SizedBox(height: 16),
-              // Taken on time, late, missed: today and the last 7 days.
+              const SizedBox(height: 14),
+              // One line once answered, so the medicines stay near the top.
+              const MoodCheckInCard(compact: true),
+              const SizedBox(height: 12),
+              // Taken on time, late, missed.
               BlocBuilder<ReminderBloc, ReminderState>(
                 buildWhen: (p, c) => p.today != c.today,
                 builder: (context, state) => state.today == null
                     ? const SizedBox.shrink()
-                    : Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: BlocBuilder<DoseHistoryBloc, DoseHistoryState>(
-                          buildWhen: (p, c) => p.schedule != c.schedule,
-                          builder: (context, history) => DoseTimingCard(
-                            today: state.today!.doses,
-                            recent: history.schedule?.doses ?? const [],
-                            onOpen: (dose) => showMedicineDetails(
-                                context, dose.medicationId),
-                          ),
-                        ),
-                      ),
+                    : DoseTimingCard(today: state.today!.doses),
               ),
-              BlocBuilder<MedicationBloc, MedicationState>(
-                buildWhen: (p, c) => p.medications != c.medications,
-                builder: (context, state) =>
-                    _MedicineOverview(medications: state.medications),
-              ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 22),
               _Heading("Today's doses".tr),
               const SizedBox(height: 12),
               BlocBuilder<ReminderBloc, ReminderState>(
@@ -202,12 +189,19 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   children: _buildDoses(context, state),
                 ),
               ),
-              const SizedBox(height: 20),
-              _Heading('Healthy habits'.tr),
+              const SizedBox(height: 14),
+              _Heading('At a glance'.tr),
               const SizedBox(height: 12),
-              const _HabitTiles(),
-              const SizedBox(height: 12),
-              const MoodCheckInCard(),
+              BlocBuilder<MedicationBloc, MedicationState>(
+                buildWhen: (p, c) => p.medications != c.medications,
+                builder: (context, state) =>
+                    _MedicineOverview(medications: state.medications),
+              ),
+              BlocBuilder<DoseHistoryBloc, DoseHistoryState>(
+                buildWhen: (p, c) => p.schedule != c.schedule,
+                builder: (context, history) =>
+                    DoseWeekCard(recent: history.schedule?.doses ?? const []),
+              ),
             ],
           ),
         ),
@@ -288,35 +282,25 @@ class _HabitTiles extends StatelessWidget {
     final water = context.watch<WaterCubit>().state;
     final fasting = context.watch<FastingCubit>().state;
     final now = DateTime.now();
-    return Row(
-      children: [
-        Expanded(
-          child: _StatTile(
-            icon: Icons.local_drink_rounded,
-            value: formatWater(water.todayMl),
-            label: water.goalReached
-                ? 'Water · goal reached'.tr
-                : 'Water · of {goal}'
-                    .trArgs({'goal': formatWater(water.goalMl)}),
-            onTap: () => context.push(AppRoutes.water),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _StatTile(
-            icon: Icons.hourglass_bottom_rounded,
-            value: fasting.isFasting
-                ? formatHours(fasting.elapsed(now))
-                : '—',
-            label: fasting.isFasting
-                ? (fasting.reachedGoal(now)
-                    ? 'Fasting · goal reached'.tr
-                    : 'Fasting · of {h} h'.trArgs({'h': fasting.goalHours}))
-                : 'Fasting · not started'.tr,
-            onTap: () => context.push(AppRoutes.fasting),
-          ),
-        ),
-      ],
+    return _MedicineOverview._pair(
+      _StatTile(
+        icon: Icons.local_drink_rounded,
+        value: formatWater(water.todayMl),
+        label: water.goalReached
+            ? 'Water · goal reached'.tr
+            : 'Water · of {goal}'.trArgs({'goal': formatWater(water.goalMl)}),
+        onTap: () => context.push(AppRoutes.water),
+      ),
+      _StatTile(
+        icon: Icons.hourglass_bottom_rounded,
+        value: fasting.isFasting ? formatHours(fasting.elapsed(now)) : '—',
+        label: fasting.isFasting
+            ? (fasting.reachedGoal(now)
+                ? 'Fasting · goal reached'.tr
+                : 'Fasting · of {h} h'.trArgs({'h': fasting.goalHours}))
+            : 'Fasting · not started'.tr,
+        onTap: () => context.push(AppRoutes.fasting),
+      ),
     );
   }
 }
@@ -325,6 +309,18 @@ class _HabitTiles extends StatelessWidget {
 class _MedicineOverview extends StatelessWidget {
   final List<Medication> medications;
   const _MedicineOverview({required this.medications});
+
+  /// Two tiles side by side, equally tall whatever their text.
+  static Widget _pair(Widget left, Widget right) => IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: left),
+            const SizedBox(width: 12),
+            Expanded(child: right),
+          ],
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -336,31 +332,24 @@ class _MedicineOverview extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: _StatTile(
-                icon: Icons.medication_outlined,
-                value: '${active.length}',
-                label: active.length == 1 ? 'Medicine'.tr : 'Medicines'.tr,
-                caption: stopped > 0
-                    ? '{n} stopped'.trArgs({'n': stopped})
-                    : null,
-                onTap: () => context.go(AppRoutes.medications),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _StatTile(
-                icon: Icons.inventory_2_outlined,
-                value: '${lowStock.length}',
-                label: 'To refill soon'.tr,
-                highlight: lowStock.isNotEmpty,
-                onTap: () => context.go(AppRoutes.medications),
-              ),
-            ),
-          ],
+        _pair(
+          _StatTile(
+            icon: Icons.medication_outlined,
+            value: '${active.length}',
+            label: active.length == 1 ? 'Medicine'.tr : 'Medicines'.tr,
+            caption: stopped > 0 ? '{n} stopped'.trArgs({'n': stopped}) : null,
+            onTap: () => context.go(AppRoutes.medications),
+          ),
+          _StatTile(
+            icon: Icons.inventory_2_outlined,
+            value: '${lowStock.length}',
+            label: 'To refill soon'.tr,
+            highlight: lowStock.isNotEmpty,
+            onTap: () => context.go(AppRoutes.medications),
+          ),
         ),
+        const SizedBox(height: 12),
+        const _HabitTiles(),
         if (lowStock.isNotEmpty) ...[
           const SizedBox(height: 12),
           Container(
@@ -400,8 +389,7 @@ class _MedicineOverview extends StatelessWidget {
                         const SizedBox(width: 8),
                         Text(
                           MedicationFormat.stockSummary(m.inventory!),
-                          style:
-                              TextStyle(color: AppColors.textSecondary),
+                          style: TextStyle(color: AppColors.textSecondary),
                         ),
                       ],
                     ),
