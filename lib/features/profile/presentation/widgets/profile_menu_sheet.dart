@@ -17,6 +17,7 @@ enum ProfileMenuAction {
   aboutUs,
   privacyPolicy,
   terms,
+  changePassword,
   deleteAccount,
   signOut,
 }
@@ -41,23 +42,51 @@ class _ProfileMenuSheet extends StatelessWidget {
 
   static const _groups = [
     [
-      (ProfileMenuAction.appTour, Icons.explore_outlined, 'App tour',
-          'See how MediSathi works'),
-      (ProfileMenuAction.helpSupport, Icons.help_outline_rounded,
-          'Help & support', 'FAQs and contact'),
-      (ProfileMenuAction.feedback, Icons.rate_review_outlined,
-          'Send feedback', 'Ideas, problems, praise'),
+      (
+        ProfileMenuAction.appTour,
+        Icons.explore_outlined,
+        'App tour',
+        'See how MediSathi works'
+      ),
+      (
+        ProfileMenuAction.helpSupport,
+        Icons.help_outline_rounded,
+        'Help & support',
+        'FAQs and contact'
+      ),
+      (
+        ProfileMenuAction.feedback,
+        Icons.rate_review_outlined,
+        'Send feedback',
+        'Ideas, problems, praise'
+      ),
     ],
     [
-      (ProfileMenuAction.checkUpdates, Icons.system_update_rounded,
-          'Check for updates', 'Get the latest version from Google Play'),
-      (ProfileMenuAction.aboutApp, Icons.info_outline_rounded,
-          'About the app', null),
+      (
+        ProfileMenuAction.checkUpdates,
+        Icons.system_update_rounded,
+        'Check for updates',
+        'Get the latest version from Google Play'
+      ),
+      (
+        ProfileMenuAction.aboutApp,
+        Icons.info_outline_rounded,
+        'About the app',
+        null
+      ),
       (ProfileMenuAction.aboutUs, Icons.groups_outlined, 'About us', null),
-      (ProfileMenuAction.privacyPolicy, Icons.privacy_tip_outlined,
-          'Privacy Policy', null),
-      (ProfileMenuAction.terms, Icons.gavel_rounded, 'Terms & Conditions',
-          null),
+      (
+        ProfileMenuAction.privacyPolicy,
+        Icons.privacy_tip_outlined,
+        'Privacy Policy',
+        null
+      ),
+      (
+        ProfileMenuAction.terms,
+        Icons.gavel_rounded,
+        'Terms & Conditions',
+        null
+      ),
     ],
   ];
 
@@ -103,6 +132,14 @@ class _ProfileMenuSheet extends StatelessWidget {
           ],
           const SectionLabel('Account'),
           InfoCard(children: [
+            InfoTile(
+              icon: Icons.password_rounded,
+              title: 'Change password',
+              subtitle: 'For accounts that sign in with email',
+              onTap: () =>
+                  Navigator.of(context).pop(ProfileMenuAction.changePassword),
+            ),
+            const InfoDivider(),
             InfoTile(
               icon: Icons.person_remove_outlined,
               title: 'Delete account',
@@ -161,7 +198,8 @@ class ThemeModeSelector extends StatelessWidget {
             ),
           ],
           selected: {mode},
-          onSelectionChanged: (s) => context.read<ThemeCubit>().setMode(s.first),
+          onSelectionChanged: (s) =>
+              context.read<ThemeCubit>().setMode(s.first),
         ),
       ),
     );

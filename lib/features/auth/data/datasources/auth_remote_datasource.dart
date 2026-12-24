@@ -16,6 +16,21 @@ abstract class AuthRemoteDataSource {
   });
   Future<AuthSessionModel> loginWithGoogle(String firebaseIdToken);
   Future<void> logout(String refreshToken);
+
+  /// Emails a reset code. The server answers the same whether or not the
+  /// email has an account.
+  Future<void> forgotPassword(String email);
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  });
+
+  /// Returns new tokens: the old ones stop working.
+  Future<AuthSessionModel> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  });
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -51,7 +66,42 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<void> logout(String refreshToken) async {
     try {
-      await dio.post(ApiConstants.logout, data: {'refresh_token': refreshToken});
+      await dio
+          .post(ApiConstants.logout, data: {'refresh_token': refreshToken});
+    } on DioException catch (e) {
+      throw mapDioException(e);
+    }
+  }
+
+  @override
+  Future<void> forgotPassword(String email) =>
+      _post(ApiConstants.forgotPassword, {'email': email});
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) =>
+      _post(ApiConstants.resetPassword, {
+        'email': email,
+        'code': code,
+        'new_password': newPassword,
+      });
+
+  @override
+  Future<AuthSessionModel> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) =>
+      _authenticate(ApiConstants.changePassword, {
+        'current_password': currentPassword,
+        'new_password': newPassword,
+      });
+
+  Future<void> _post(String path, Map<String, dynamic> body) async {
+    try {
+      await dio.post(path, data: body);
     } on DioException catch (e) {
       throw mapDioException(e);
     }

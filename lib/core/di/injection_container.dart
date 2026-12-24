@@ -25,6 +25,8 @@ import '../../features/womens_health/domain/womens_health.dart';
 import '../../features/womens_health/presentation/cubit/womens_health_cubits.dart';
 import '../../features/auth/data/datasources/auth_token_storage.dart';
 import '../../features/auth/data/datasources/google_auth_datasource.dart';
+import '../../features/auth/data/datasources/remember_me_storage.dart';
+import '../../features/auth/presentation/cubit/password_cubit.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/usecases/check_auth_status.dart';
@@ -142,6 +144,8 @@ Future<void> init() async {
   sl.registerLazySingleton(() => SignOut(sl()));
   sl.registerLazySingleton(() => CheckAuthStatus(sl()));
   sl.registerLazySingleton(() => GetCurrentUser(sl()));
+  sl.registerLazySingleton(() => RememberMeStorage(sl()));
+  sl.registerFactory(() => PasswordCubit(sl()));
   sl.registerFactory(() => AuthBloc(
         signIn: sl(),
         signUp: sl(),

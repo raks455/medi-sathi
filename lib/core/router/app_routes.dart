@@ -5,6 +5,8 @@ class AppRoutes {
   static const onboarding = '/onboarding';
   static const signIn = '/sign-in';
   static const signUp = '/sign-up';
+  static const forgotPassword = '/forgot-password';
+  static const changePassword = '/change-password';
 
   // Info screens: top-level so they open from sign-up and from Profile.
   static const privacyPolicy = '/privacy-policy';

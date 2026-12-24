@@ -59,6 +59,45 @@ class AuthRepositoryImpl implements AuthRepository {
         }
       });
 
+  @override
+  Future<Either<Failure, Unit>> requestPasswordReset(String email) =>
+      _call(() => remote.forgotPassword(email));
+
+  @override
+  Future<Either<Failure, Unit>> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) =>
+      _call(() => remote.resetPassword(
+          email: email, code: code, newPassword: newPassword));
+
+  @override
+  Future<Either<Failure, Unit>> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) =>
+      _call(() async {
+        final session = await remote.changePassword(
+            currentPassword: currentPassword, newPassword: newPassword);
+        // The server ended the old tokens; keep this phone signed in.
+        await tokenStorage.updateTokens(
+            access: session.accessToken, refresh: session.refreshToken);
+      });
+
+  Future<Either<Failure, Unit>> _call(Future<void> Function() call) async {
+    try {
+      await call();
+      return Right(unit);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } on NetworkException catch (e) {
+      return Left(NetworkFailure(e.message));
+    } catch (_) {
+      return Left(ServerFailure('Unexpected response from the server.'.tr));
+    }
+  }
+
   Future<Either<Failure, User>> _authenticate(
       Future<AuthSessionModel> Function() call) async {
     try {

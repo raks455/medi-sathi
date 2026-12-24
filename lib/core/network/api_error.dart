@@ -38,7 +38,8 @@ String? _extractMessage(dynamic data) {
             'Please try again later.')
         .tr;
   }
-  if (detail is String) return detail;
+  // Server texts with a Nepali entry are shown in Nepali.
+  if (detail is String) return detail.tr;
 
   if (detail is List && detail.isNotEmpty && detail.first is Map) {
     final first = detail.first as Map;

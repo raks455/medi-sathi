@@ -16,6 +16,13 @@ class ApiConstants {
   /// (POST {"id_token": "..."} -> TokenResponse). Change the path if yours differs.
   static const googleLogin = '$_api/auth/google';
 
+  /// Emails a 6-digit reset code (POST {"email"}).
+  static const forgotPassword = '$_api/auth/forgot-password';
+  /// Sets a new password with that code (POST {"email", "code", "new_password"}).
+  static const resetPassword = '$_api/auth/reset-password';
+  /// Signed in: POST {"current_password", "new_password"} -> new tokens.
+  static const changePassword = '$_api/auth/change-password';
+
   // Dashboard (needs Bearer token)
   static const dashboard = '$_api/dashboard';
 

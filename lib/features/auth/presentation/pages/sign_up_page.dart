@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -66,6 +67,9 @@ class _SignUpPageState extends State<SignUpPage> {
     return BlocConsumer<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state.status == AuthStatus.authenticated) {
+          // Offers to save the new login in the phone's password manager
+          // (nothing to save after "Continue with Google").
+          TextInput.finishAutofillContext();
           context.go(AppRoutes.home);
         } else if (state.status == AuthStatus.failure) {
           ScaffoldMessenger.of(context)
@@ -86,95 +90,102 @@ class _SignUpPageState extends State<SignUpPage> {
                 Center(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.all(24),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const AuthHeader(
-                            title: 'Create your account',
-                            subtitle: 'Start your journey to never missing a dose',
-                          ),
-                          const SizedBox(height: 32),
-                          AuthTextField(
-                            controller: _name,
-                            label: 'Full name',
-                            icon: Icons.person_outline_rounded,
-                            textCapitalization: TextCapitalization.words,
-                            autofillHints: const [AutofillHints.name],
-                            enabled: !loading,
-                            validator: (v) =>
-                                Validators.requiredField(v, 'Full name'.tr),
-                          ),
-                          const SizedBox(height: 16),
-                          AuthTextField(
-                            controller: _email,
-                            label: 'Email',
-                            icon: Icons.mail_outline_rounded,
-                            keyboardType: TextInputType.emailAddress,
-                            autofillHints: const [AutofillHints.email],
-                            enabled: !loading,
-                            validator: Validators.email,
-                          ),
-                          const SizedBox(height: 16),
-                          PasswordField(
-                            controller: _password,
-                            enabled: !loading,
-                            textInputAction: TextInputAction.next,
-                            validator: Validators.newPassword,
-                          ),
-                          const SizedBox(height: 16),
-                          PasswordField(
-                            controller: _confirm,
-                            label: 'Confirm password',
-                            enabled: !loading,
-                            validator: (v) =>
-                                Validators.confirmPassword(v, _password.text),
-                            onSubmitted: _submit,
-                          ),
-                          const SizedBox(height: 16),
-                          TermsConsent(
-                            value: _agreedToTerms,
-                            showError: _showTermsError,
-                            enabled: !loading,
-                            onChanged: (v) => setState(() => _agreedToTerms = v),
-                          ),
-                          const SizedBox(height: 20),
-                          AuthSubmitButton(
-                            label: 'Create account',
-                            isLoading: loading && !state.viaGoogle,
-                            onPressed: _submit,
-                          ),
-                          const SizedBox(height: 20),
-                          const OrDivider(),
-                          const SizedBox(height: 20),
-                          GoogleSignInButton(
-                            isLoading: loading && state.viaGoogle,
-                            // Not tied to the checkbox of the form above:
-                            // that one belongs to "Create account". Here
-                            // the notice below the button is the consent.
-                            onPressed: loading
-                                ? null
-                                : () => context
-                                    .read<AuthBloc>()
-                                    .add(const GoogleSignInRequested()),
-                          ),
-                          const SizedBox(height: 10),
-                          const LegalNotice(),
-                          const SizedBox(height: 16),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text('Already have an account?'.tr,
-                                  style: TextStyle(color: AppColors.textSecondary)),
-                              TextButton(
-                                onPressed:
-                                    loading ? null : () => context.go(AppRoutes.signIn),
-                                child: Text('Sign in'.tr),
-                              ),
-                            ],
-                          ),
-                        ],
+                    child: AutofillGroup(
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const AuthHeader(
+                              title: 'Create your account',
+                              subtitle:
+                                  'Start your journey to never missing a dose',
+                            ),
+                            const SizedBox(height: 32),
+                            AuthTextField(
+                              controller: _name,
+                              label: 'Full name',
+                              icon: Icons.person_outline_rounded,
+                              textCapitalization: TextCapitalization.words,
+                              autofillHints: const [AutofillHints.name],
+                              enabled: !loading,
+                              validator: (v) =>
+                                  Validators.requiredField(v, 'Full name'.tr),
+                            ),
+                            const SizedBox(height: 16),
+                            AuthTextField(
+                              controller: _email,
+                              label: 'Email',
+                              icon: Icons.mail_outline_rounded,
+                              keyboardType: TextInputType.emailAddress,
+                              autofillHints: const [AutofillHints.email],
+                              enabled: !loading,
+                              validator: Validators.email,
+                            ),
+                            const SizedBox(height: 16),
+                            PasswordField(
+                              controller: _password,
+                              enabled: !loading,
+                              textInputAction: TextInputAction.next,
+                              autofillHints: const [AutofillHints.newPassword],
+                              validator: Validators.newPassword,
+                            ),
+                            const SizedBox(height: 16),
+                            PasswordField(
+                              controller: _confirm,
+                              label: 'Confirm password',
+                              enabled: !loading,
+                              validator: (v) =>
+                                  Validators.confirmPassword(v, _password.text),
+                              onSubmitted: _submit,
+                            ),
+                            const SizedBox(height: 16),
+                            TermsConsent(
+                              value: _agreedToTerms,
+                              showError: _showTermsError,
+                              enabled: !loading,
+                              onChanged: (v) =>
+                                  setState(() => _agreedToTerms = v),
+                            ),
+                            const SizedBox(height: 20),
+                            AuthSubmitButton(
+                              label: 'Create account',
+                              isLoading: loading && !state.viaGoogle,
+                              onPressed: _submit,
+                            ),
+                            const SizedBox(height: 20),
+                            const OrDivider(),
+                            const SizedBox(height: 20),
+                            GoogleSignInButton(
+                              isLoading: loading && state.viaGoogle,
+                              // Not tied to the checkbox of the form above:
+                              // that one belongs to "Create account". Here
+                              // the notice below the button is the consent.
+                              onPressed: loading
+                                  ? null
+                                  : () => context
+                                      .read<AuthBloc>()
+                                      .add(const GoogleSignInRequested()),
+                            ),
+                            const SizedBox(height: 10),
+                            const LegalNotice(),
+                            const SizedBox(height: 16),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text('Already have an account?'.tr,
+                                    style: TextStyle(
+                                        color: AppColors.textSecondary)),
+                                TextButton(
+                                  onPressed: loading
+                                      ? null
+                                      : () => context.go(AppRoutes.signIn),
+                                  child: Text('Sign in'.tr),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

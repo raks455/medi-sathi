@@ -2,6 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/auth/presentation/cubit/password_cubit.dart';
+import '../../features/auth/presentation/pages/change_password_page.dart';
+import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/sign_in_page.dart';
 import '../../features/auth/presentation/pages/sign_up_page.dart';
 import '../../features/habits/habit_pages.dart';
@@ -51,224 +54,248 @@ class AppRouter {
   /// [initialLocation] is only changed by tests.
   static GoRouter create({String initialLocation = AppRoutes.splash}) =>
       GoRouter(
-    initialLocation: initialLocation,
-    routes: [
-      GoRoute(
-        path: AppRoutes.splash,
-        builder: (context, state) => BlocProvider(
-          create: (_) => sl<SplashBloc>()..add(const SplashStarted()),
-          child: const SplashPage(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.onboarding,
-        builder: (context, state) => BlocProvider(
-          create: (_) => sl<OnboardingBloc>()..add(const OnboardingStarted()),
-          child: const OnboardingPage(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.signIn,
-        builder: (context, state) => BlocProvider(
-          create: (_) => sl<AuthBloc>(),
-          child: const SignInPage(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.signUp,
-        builder: (context, state) => BlocProvider(
-          create: (_) => sl<AuthBloc>(),
-          child: const SignUpPage(),
-        ),
-      ),
-
-      GoRoute(
-        path: AppRoutes.privacyPolicy,
-        builder: (context, state) => const PrivacyPolicyPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.terms,
-        builder: (context, state) => const TermsPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.aboutApp,
-        builder: (context, state) => const AboutAppPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.aboutUs,
-        builder: (context, state) => const AboutUsPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.help,
-        builder: (context, state) => const HelpSupportPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.feedback,
-        builder: (context, state) => FeedbackPage(service: sl()),
-      ),
-      GoRoute(
-        path: AppRoutes.healthRecords,
-        builder: (context, state) => BlocProvider(
-          create: (_) => sl<HealthRecordsCubit>()..load(),
-          child: HealthRecordsPage(
-            initialFolder: state.uri.queryParameters['folder'] ==
-                    RecordFolder.healthRecords.apiValue
-                ? RecordFolder.healthRecords
-                : RecordFolder.prescriptions,
+        initialLocation: initialLocation,
+        routes: [
+          GoRoute(
+            path: AppRoutes.splash,
+            builder: (context, state) => BlocProvider(
+              create: (_) => sl<SplashBloc>()..add(const SplashStarted()),
+              child: const SplashPage(),
+            ),
           ),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.vitals,
-        builder: (context, state) => BlocProvider(
-          create: (_) => sl<VitalsCubit>()..load(),
-          child: const VitalsPage(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.water,
-        builder: (context, state) => BlocProvider.value(
-          value: sl<WaterCubit>()..load(),
-          child: const WaterTrackerPage(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.fasting,
-        builder: (context, state) => BlocProvider.value(
-          value: sl<FastingCubit>()..load(),
-          child: const FastingTrackerPage(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.medicineAssistant,
-        builder: (context, state) => BlocProvider(
-          create: (_) => sl<MedicineAssistantCubit>(),
-          child: const MedicineAssistantPage(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.periodTracker,
-        builder: (context, state) => BlocProvider(
-          create: (_) => sl<CycleCubit>()..load(),
-          child: const PeriodTrackerPage(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.pregnancyTracker,
-        builder: (context, state) => BlocProvider(
-          create: (_) => sl<PregnancyCubit>()..load(),
-          child: const PregnancyTrackerPage(),
-        ),
-      ),
-
-      // The signed-in app: four tabs behind a bottom navigation bar. Each tab
-      // keeps its own state. The blocs live as long as the user is signed in
-      // and are shared by every screen inside the tabs.
-      StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) => MultiBlocProvider(
-          providers: [
-            BlocProvider(
-              create: (_) => sl<AuthBloc>()..add(const AuthUserRequested()),
-            ),
-            BlocProvider(
-              create: (_) => sl<ReminderBloc>()..add(const TodayRequested()),
-            ),
-            BlocProvider(
+          GoRoute(
+            path: AppRoutes.onboarding,
+            builder: (context, state) => BlocProvider(
               create: (_) =>
-                  sl<MedicationBloc>()..add(const MedicationsRequested()),
+                  sl<OnboardingBloc>()..add(const OnboardingStarted()),
+              child: const OnboardingPage(),
             ),
-            BlocProvider(
-              create: (_) =>
-                  sl<DoseHistoryBloc>()..add(const HistoryRequested(7)),
-            ),
-            BlocProvider(
-              create: (_) =>
-                  sl<NotificationsBloc>()..add(const NotificationsRequested()),
-            ),
-            BlocProvider(create: (_) => sl<MoodCubit>()..load()),
-            BlocProvider(create: (_) => sl<ProfileCubit>()..load()),
-            BlocProvider.value(value: sl<WaterCubit>()..load()),
-            BlocProvider.value(value: sl<FastingCubit>()..load()),
-          ],
-          child: MainShell(
-            navigationShell: navigationShell,
-            pushService: sl(),
-            tour: sl(),
-            showNavigationBar:
-                MainShell.tabLocations.contains(state.uri.path),
           ),
-        ),
-        // Order must match the destinations in MainShell.
-        branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: AppRoutes.home,
-              builder: (context, state) => HomePage(pushService: sl()),
-              routes: [
-                GoRoute(
-                  path: 'notifications',
-                  builder: (context, state) => const NotificationsPage(),
-                ),
-              ],
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: AppRoutes.medications,
-              builder: (context, state) => const MedicationsPage(),
-              routes: [
-                GoRoute(
-                  path: 'add/manual',
-                  builder: (context, state) => const MedicationFormPage(),
-                ),
-                GoRoute(
-                  path: 'add/scan',
-                  builder: (context, state) => BlocProvider(
-                    create: (_) => sl<PrescriptionScanBloc>(),
-                    child: ScanMedicinePage(records: sl()),
-                  ),
-                ),
-                GoRoute(
-                  path: ':id/edit',
-                  builder: (context, state) {
-                    final id = state.pathParameters['id'];
-                    final matches = context
-                        .read<MedicationBloc>()
-                        .state
-                        .medications
-                        .where((m) => m.id == id);
-                    // Unknown id (e.g. list not loaded yet): show the list.
-                    return matches.isEmpty
-                        ? const MedicationsPage()
-                        : MedicationFormPage(initial: matches.first);
-                  },
-                ),
-              ],
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: AppRoutes.history,
-              builder: (context, state) => const DoseHistoryPage(),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: AppRoutes.profile,
-              builder: (context, state) => BlocProvider(
-                create: (_) => sl<CycleCubit>()..load(),
-                child: ProfilePage(pushService: sl()),
+          GoRoute(
+            path: AppRoutes.signIn,
+            builder: (context, state) => BlocProvider(
+              create: (_) => sl<AuthBloc>(),
+              child: SignInPage(
+                rememberMe: sl(),
+                initialEmail: state.uri.queryParameters['email'],
+                passwordReset: state.uri.queryParameters['reset'] == '1',
               ),
-              routes: [
-                GoRoute(
-                  path: 'edit',
-                  builder: (context, state) => const EditProfilePage(),
-                ),
-              ],
             ),
-          ]),
+          ),
+          GoRoute(
+            path: AppRoutes.forgotPassword,
+            builder: (context, state) => BlocProvider(
+              create: (_) => sl<PasswordCubit>(),
+              child: ForgotPasswordPage(
+                initialEmail: state.uri.queryParameters['email'] ?? '',
+              ),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.changePassword,
+            builder: (context, state) => BlocProvider(
+              create: (_) => sl<PasswordCubit>(),
+              child: ChangePasswordPage(
+                email: state.uri.queryParameters['email'] ?? '',
+              ),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.signUp,
+            builder: (context, state) => BlocProvider(
+              create: (_) => sl<AuthBloc>(),
+              child: const SignUpPage(),
+            ),
+          ),
+
+          GoRoute(
+            path: AppRoutes.privacyPolicy,
+            builder: (context, state) => const PrivacyPolicyPage(),
+          ),
+          GoRoute(
+            path: AppRoutes.terms,
+            builder: (context, state) => const TermsPage(),
+          ),
+          GoRoute(
+            path: AppRoutes.aboutApp,
+            builder: (context, state) => const AboutAppPage(),
+          ),
+          GoRoute(
+            path: AppRoutes.aboutUs,
+            builder: (context, state) => const AboutUsPage(),
+          ),
+          GoRoute(
+            path: AppRoutes.help,
+            builder: (context, state) => const HelpSupportPage(),
+          ),
+          GoRoute(
+            path: AppRoutes.feedback,
+            builder: (context, state) => FeedbackPage(service: sl()),
+          ),
+          GoRoute(
+            path: AppRoutes.healthRecords,
+            builder: (context, state) => BlocProvider(
+              create: (_) => sl<HealthRecordsCubit>()..load(),
+              child: HealthRecordsPage(
+                initialFolder: state.uri.queryParameters['folder'] ==
+                        RecordFolder.healthRecords.apiValue
+                    ? RecordFolder.healthRecords
+                    : RecordFolder.prescriptions,
+              ),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.vitals,
+            builder: (context, state) => BlocProvider(
+              create: (_) => sl<VitalsCubit>()..load(),
+              child: const VitalsPage(),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.water,
+            builder: (context, state) => BlocProvider.value(
+              value: sl<WaterCubit>()..load(),
+              child: const WaterTrackerPage(),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.fasting,
+            builder: (context, state) => BlocProvider.value(
+              value: sl<FastingCubit>()..load(),
+              child: const FastingTrackerPage(),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.medicineAssistant,
+            builder: (context, state) => BlocProvider(
+              create: (_) => sl<MedicineAssistantCubit>(),
+              child: const MedicineAssistantPage(),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.periodTracker,
+            builder: (context, state) => BlocProvider(
+              create: (_) => sl<CycleCubit>()..load(),
+              child: const PeriodTrackerPage(),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.pregnancyTracker,
+            builder: (context, state) => BlocProvider(
+              create: (_) => sl<PregnancyCubit>()..load(),
+              child: const PregnancyTrackerPage(),
+            ),
+          ),
+
+          // The signed-in app: four tabs behind a bottom navigation bar. Each tab
+          // keeps its own state. The blocs live as long as the user is signed in
+          // and are shared by every screen inside the tabs.
+          StatefulShellRoute.indexedStack(
+            builder: (context, state, navigationShell) => MultiBlocProvider(
+              providers: [
+                BlocProvider(
+                  create: (_) => sl<AuthBloc>()..add(const AuthUserRequested()),
+                ),
+                BlocProvider(
+                  create: (_) =>
+                      sl<ReminderBloc>()..add(const TodayRequested()),
+                ),
+                BlocProvider(
+                  create: (_) =>
+                      sl<MedicationBloc>()..add(const MedicationsRequested()),
+                ),
+                BlocProvider(
+                  create: (_) =>
+                      sl<DoseHistoryBloc>()..add(const HistoryRequested(7)),
+                ),
+                BlocProvider(
+                  create: (_) => sl<NotificationsBloc>()
+                    ..add(const NotificationsRequested()),
+                ),
+                BlocProvider(create: (_) => sl<MoodCubit>()..load()),
+                BlocProvider(create: (_) => sl<ProfileCubit>()..load()),
+                BlocProvider.value(value: sl<WaterCubit>()..load()),
+                BlocProvider.value(value: sl<FastingCubit>()..load()),
+              ],
+              child: MainShell(
+                navigationShell: navigationShell,
+                pushService: sl(),
+                tour: sl(),
+                showNavigationBar:
+                    MainShell.tabLocations.contains(state.uri.path),
+              ),
+            ),
+            // Order must match the destinations in MainShell.
+            branches: [
+              StatefulShellBranch(routes: [
+                GoRoute(
+                  path: AppRoutes.home,
+                  builder: (context, state) => HomePage(pushService: sl()),
+                  routes: [
+                    GoRoute(
+                      path: 'notifications',
+                      builder: (context, state) => const NotificationsPage(),
+                    ),
+                  ],
+                ),
+              ]),
+              StatefulShellBranch(routes: [
+                GoRoute(
+                  path: AppRoutes.medications,
+                  builder: (context, state) => const MedicationsPage(),
+                  routes: [
+                    GoRoute(
+                      path: 'add/manual',
+                      builder: (context, state) => const MedicationFormPage(),
+                    ),
+                    GoRoute(
+                      path: 'add/scan',
+                      builder: (context, state) => BlocProvider(
+                        create: (_) => sl<PrescriptionScanBloc>(),
+                        child: ScanMedicinePage(records: sl()),
+                      ),
+                    ),
+                    GoRoute(
+                      path: ':id/edit',
+                      builder: (context, state) {
+                        final id = state.pathParameters['id'];
+                        final matches = context
+                            .read<MedicationBloc>()
+                            .state
+                            .medications
+                            .where((m) => m.id == id);
+                        // Unknown id (e.g. list not loaded yet): show the list.
+                        return matches.isEmpty
+                            ? const MedicationsPage()
+                            : MedicationFormPage(initial: matches.first);
+                      },
+                    ),
+                  ],
+                ),
+              ]),
+              StatefulShellBranch(routes: [
+                GoRoute(
+                  path: AppRoutes.history,
+                  builder: (context, state) => const DoseHistoryPage(),
+                ),
+              ]),
+              StatefulShellBranch(routes: [
+                GoRoute(
+                  path: AppRoutes.profile,
+                  builder: (context, state) => BlocProvider(
+                    create: (_) => sl<CycleCubit>()..load(),
+                    child: ProfilePage(pushService: sl()),
+                  ),
+                  routes: [
+                    GoRoute(
+                      path: 'edit',
+                      builder: (context, state) => const EditProfilePage(),
+                    ),
+                  ],
+                ),
+              ]),
+            ],
+          ),
         ],
-      ),
-    ],
-  );
+      );
 }

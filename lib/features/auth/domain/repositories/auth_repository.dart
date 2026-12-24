@@ -19,4 +19,20 @@ abstract class AuthRepository {
   Future<Either<Failure, Unit>> signOut();
   Future<Either<Failure, bool>> isSignedIn();
   Future<Either<Failure, User?>> getCurrentUser();
+
+  /// Forgot password: emails a 6-digit code.
+  Future<Either<Failure, Unit>> requestPasswordReset(String email);
+
+  /// Sets a new password with the emailed code. Signs out every phone.
+  Future<Either<Failure, Unit>> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  });
+
+  /// Signed in: this phone stays signed in, other phones are signed out.
+  Future<Either<Failure, Unit>> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  });
 }

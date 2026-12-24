@@ -49,6 +49,10 @@ class _ProfilePageState extends State<ProfilePage> {
         context.push(AppRoutes.privacyPolicy);
       case ProfileMenuAction.terms:
         context.push(AppRoutes.terms);
+      case ProfileMenuAction.changePassword:
+        context.push(Uri(path: AppRoutes.changePassword, queryParameters: {
+          'email': context.read<AuthBloc>().state.user?.email ?? '',
+        }).toString());
       case ProfileMenuAction.deleteAccount:
         await _requestAccountDeletion();
       case ProfileMenuAction.signOut:

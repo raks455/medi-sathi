@@ -350,4 +350,52 @@ const Map<String, String> neAccount = {
   'Could not open the Play Store.': 'Play Store खोल्न सकिएन।',
   'A new version of MediSathi is ready.': 'MediSathi को नयाँ संस्करण तयार छ।',
   'Restart': 'पुनः सुरु गर्नुहोस्',
+  // ---------------------------------------------------------------------------
+  // Remember me, forgot password, change password
+  // ---------------------------------------------------------------------------
+  'Remember me': 'मलाई सम्झनुहोस्',
+  'Forgot password?': 'पासवर्ड बिर्सनुभयो?',
+  'Forgot password': 'पासवर्ड बिर्सनुभयो',
+  'Enter the email you signed up with. We will email you a code to set a new password.':
+      'खाता खोल्दा प्रयोग गरेको इमेल लेख्नुहोस्। नयाँ पासवर्ड राख्न हामी तपाईंलाई इमेलमा एउटा कोड पठाउँछौं।',
+  'Enter the 6-digit code we emailed to {email} and choose a new password.':
+      '{email} मा पठाएको ६ अङ्कको कोड लेख्नुहोस् र नयाँ पासवर्ड राख्नुहोस्।',
+  'Send code': 'कोड पठाउनुहोस्',
+  'If an account uses this email, we sent a code to it.':
+      'यो इमेलको खाता छ भने त्यसमा कोड पठाइएको छ।',
+  'Code from the email': 'इमेलमा आएको कोड',
+  'Enter the code from the email': 'इमेलमा आएको कोड लेख्नुहोस्',
+  'The code has 6 digits': 'कोडमा ६ अङ्क हुन्छन्',
+  'New password': 'नयाँ पासवर्ड',
+  'Confirm new password': 'नयाँ पासवर्ड फेरि लेख्नुहोस्',
+  'Set new password': 'नयाँ पासवर्ड राख्नुहोस्',
+  'No email? Check your spam folder. The code works for 15 minutes.':
+      'इमेल आएन? Spam फोल्डर हेर्नुहोस्। कोड १५ मिनेटसम्म चल्छ।',
+  'Send a new code': 'नयाँ कोड पठाउनुहोस्',
+  'Send a new code in {s} s': '{s} सेकेन्डपछि नयाँ कोड पठाउन सकिन्छ',
+  'Password changed. Sign in with your new password.':
+      'पासवर्ड परिवर्तन भयो। नयाँ पासवर्डले लग इन गर्नुहोस्।',
+  'Change password': 'पासवर्ड परिवर्तन गर्नुहोस्',
+  'For accounts that sign in with email': 'इमेलबाट लग इन गर्ने खाताका लागि',
+  'Current password': 'हालको पासवर्ड',
+  'New password must be different from the current one':
+      'नयाँ पासवर्ड हालको पासवर्डभन्दा फरक हुनुपर्छ',
+  'Use at least 8 characters. After the change, other phones signed in to your account will need the new password.':
+      'कम्तीमा ८ अक्षर राख्नुहोस्। परिवर्तनपछि तपाईंको खाता चलाइरहेका अरू फोनमा नयाँ पासवर्ड चाहिन्छ।',
+  'Password changed. Other phones signed in to your account are signed out.':
+      'पासवर्ड परिवर्तन भयो। तपाईंको खाता चलाइरहेका अरू फोनबाट लग आउट गरियो।',
+  // Messages from the server
+  'The code is wrong or has expired. Ask for a new code.':
+      'कोड मिलेन वा म्याद सकियो। नयाँ कोड माग्नुहोस्।',
+  'Too many wrong codes. Ask for a new code.':
+      'धेरै पटक गलत कोड लेखियो। नयाँ कोड माग्नुहोस्।',
+  'Current password is incorrect': 'हालको पासवर्ड मिलेन',
+  'This account signs in with Google, so it has no password to change.':
+      'यो खाता Google बाट लग इन हुन्छ, त्यसैले परिवर्तन गर्ने पासवर्ड छैन।',
+  'Password reset is not available right now':
+      'अहिले पासवर्ड रिसेट गर्न मिल्दैन',
+  'Could not send the email. Please try again later.':
+      'इमेल पठाउन सकिएन। केही बेरपछि फेरि प्रयास गर्नुहोस्।',
+  'Password was changed. Please sign in again.':
+      'पासवर्ड परिवर्तन भयो। फेरि लग इन गर्नुहोस्।',
 };
