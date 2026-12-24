@@ -43,6 +43,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     context.read<PasswordCubit>().changePassword(
           currentPassword: _current.text,
           newPassword: _password.text,
+          email: widget.email,
         );
   }
 
@@ -79,6 +80,9 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: AutofillGroup(
+                // Saving is decided when the form succeeds (finishAutofillContext), not
+                // when the screen closes: leaving it must not offer to save the password.
+                onDisposeAction: AutofillContextAction.cancel,
                 child: Form(
                   key: _formKey,
                   child: Column(

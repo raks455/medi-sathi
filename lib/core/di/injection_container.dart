@@ -145,7 +145,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => CheckAuthStatus(sl()));
   sl.registerLazySingleton(() => GetCurrentUser(sl()));
   sl.registerLazySingleton(() => RememberMeStorage(sl()));
-  sl.registerFactory(() => PasswordCubit(sl()));
+  sl.registerFactory(() => PasswordCubit(sl(), rememberMe: sl()));
   sl.registerFactory(() => AuthBloc(
         signIn: sl(),
         signUp: sl(),

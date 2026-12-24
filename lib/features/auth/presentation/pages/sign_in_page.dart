@@ -54,6 +54,7 @@ class _SignInPageState extends State<SignInPage> {
   @override
   void initState() {
     super.initState();
+    _fillRememberedPassword();
     if (widget.passwordReset) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -64,14 +65,27 @@ class _SignInPageState extends State<SignInPage> {
     }
   }
 
+  /// "Remember me": the saved password goes with the saved email only.
+  Future<void> _fillRememberedPassword() async {
+    final saved = widget.rememberMe.email;
+    if (saved == null ||
+        _email.text.trim().toLowerCase() != saved.toLowerCase()) {
+      return;
+    }
+    final password = await widget.rememberMe.readPassword();
+    if (password != null && mounted && _password.text.isEmpty) {
+      setState(() => _password.text = password);
+    }
+  }
+
   Future<void> _onSignedIn() async {
     if (_viaForm && _remember) {
-      await widget.rememberMe.remember(_email.text);
+      await widget.rememberMe.remember(_email.text, _password.text);
     } else if (_viaForm) {
       await widget.rememberMe.forget();
     }
-    // Android then offers to save the email and password in Google
-    // Password Manager (only when "Remember me" is ticked).
+    // Android may also offer to save them in Google Password Manager
+    // (only when "Remember me" is ticked).
     TextInput.finishAutofillContext(shouldSave: _viaForm && _remember);
   }
 
@@ -118,6 +132,9 @@ class _SignInPageState extends State<SignInPage> {
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.all(24),
                     child: AutofillGroup(
+                      // Saving is decided when the form succeeds (finishAutofillContext), not
+                      // when the screen closes: leaving it must not offer to save the password.
+                      onDisposeAction: AutofillContextAction.cancel,
                       child: Form(
                         key: _formKey,
                         child: Column(

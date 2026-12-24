@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dartz/dartz.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medisathi/core/error/failures.dart';
 import 'package:medisathi/features/auth/data/datasources/remember_me_storage.dart';
@@ -12,7 +13,13 @@ class MockAuthRepository extends Mock implements AuthRepository {}
 
 void main() {
   late MockAuthRepository repository;
-  setUp(() => repository = MockAuthRepository());
+  late RememberMeStorage remembered;
+  setUp(() async {
+    repository = MockAuthRepository();
+    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
+    remembered = RememberMeStorage(await SharedPreferences.getInstance());
+  });
 
   group('forgot password', () {
     blocTest<PasswordCubit, PasswordState>(
@@ -75,15 +82,47 @@ void main() {
     ],
   );
 
-  test('remember me keeps only the email, and forgets it on request', () async {
+  test('remember me keeps the email, and the password in secure storage',
+      () async {
     SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final store = RememberMeStorage(prefs);
     expect(store.email, isNull);
-    await store.remember('  sita@example.com ');
+    expect(await store.readPassword(), isNull);
+
+    await store.remember('  sita@example.com ', 'secret-pass');
     expect(store.email, 'sita@example.com');
+    expect(await store.readPassword(), 'secret-pass');
+    // The password is not in plain shared preferences.
     expect(prefs.getKeys(), {'remembered_email'});
+
+    // A password change for another account leaves it alone.
+    await store.updatePassword('ram@example.com', 'other');
+    expect(await store.readPassword(), 'secret-pass');
+    await store.updatePassword('Sita@Example.com', 'new-pass');
+    expect(await store.readPassword(), 'new-pass');
+
     await store.forget();
     expect(store.email, isNull);
+    expect(await store.readPassword(), isNull);
   });
+
+  blocTest<PasswordCubit, PasswordState>(
+    'a successful change updates the remembered password',
+    setUp: () async {
+      await remembered.remember('sita@example.com', 'old-password');
+      when(() => repository.changePassword(
+            currentPassword: 'old-password',
+            newPassword: 'new-password',
+          )).thenAnswer((_) async => Right(unit));
+    },
+    build: () => PasswordCubit(repository, rememberMe: remembered),
+    act: (c) => c.changePassword(
+        currentPassword: 'old-password',
+        newPassword: 'new-password',
+        email: 'sita@example.com'),
+    verify: (_) async =>
+        expect(await remembered.readPassword(), 'new-password'),
+  );
 }

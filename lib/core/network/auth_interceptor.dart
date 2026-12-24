@@ -38,6 +38,7 @@ class AuthInterceptor extends Interceptor {
     ApiConstants.googleLogin,
     ApiConstants.refresh,
     ApiConstants.forgotPassword,
+    ApiConstants.verifyResetCode,
     ApiConstants.resetPassword,
   ];
   static const _noRefresh = [..._noBearer, ApiConstants.logout];

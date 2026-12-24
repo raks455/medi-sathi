@@ -64,6 +64,13 @@ class AuthRepositoryImpl implements AuthRepository {
       _call(() => remote.forgotPassword(email));
 
   @override
+  Future<Either<Failure, Unit>> verifyResetCode({
+    required String email,
+    required String code,
+  }) =>
+      _call(() => remote.verifyResetCode(email: email, code: code));
+
+  @override
   Future<Either<Failure, Unit>> resetPassword({
     required String email,
     required String code,

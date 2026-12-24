@@ -23,6 +23,12 @@ abstract class AuthRepository {
   /// Forgot password: emails a 6-digit code.
   Future<Either<Failure, Unit>> requestPasswordReset(String email);
 
+  /// Checks the emailed code before the new password is asked for.
+  Future<Either<Failure, Unit>> verifyResetCode({
+    required String email,
+    required String code,
+  });
+
   /// Sets a new password with the emailed code. Signs out every phone.
   Future<Either<Failure, Unit>> resetPassword({
     required String email,

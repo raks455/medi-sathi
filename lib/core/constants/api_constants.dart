@@ -2,7 +2,7 @@ class ApiConstants {
   ApiConstants._();
 
   static const baseUrl = 'https://medisathi-c41p.onrender.com';
-  //static const baseUrl = 'http://192.168.1.70:8000';
+ // static const baseUrl = 'http://192.168.1.70:8000';
   static const _api = '/api/v1';
 
   // Auth
@@ -18,6 +18,8 @@ class ApiConstants {
 
   /// Emails a 6-digit reset code (POST {"email"}).
   static const forgotPassword = '$_api/auth/forgot-password';
+  /// Checks the code before the new password is asked (POST {"email", "code"}).
+  static const verifyResetCode = '$_api/auth/verify-reset-code';
   /// Sets a new password with that code (POST {"email", "code", "new_password"}).
   static const resetPassword = '$_api/auth/reset-password';
   /// Signed in: POST {"current_password", "new_password"} -> new tokens.

@@ -358,11 +358,14 @@ const Map<String, String> neAccount = {
   'Forgot password': 'पासवर्ड बिर्सनुभयो',
   'Enter the email you signed up with. We will email you a code to set a new password.':
       'खाता खोल्दा प्रयोग गरेको इमेल लेख्नुहोस्। नयाँ पासवर्ड राख्न हामी तपाईंलाई इमेलमा एउटा कोड पठाउँछौं।',
-  'Enter the 6-digit code we emailed to {email} and choose a new password.':
-      '{email} मा पठाएको ६ अङ्कको कोड लेख्नुहोस् र नयाँ पासवर्ड राख्नुहोस्।',
+  'Enter the 6-digit code we emailed to {email}.':
+      '{email} मा पठाएको ६ अङ्कको कोड लेख्नुहोस्।',
+  'Verify code': 'कोड जाँच गर्नुहोस्',
+  'A new code has been sent.': 'नयाँ कोड पठाइयो।',
+  'Code verified. Choose a new password with at least 8 characters.':
+      'कोड मिल्यो। कम्तीमा ८ अक्षरको नयाँ पासवर्ड राख्नुहोस्।',
+  'Step {n} of 3': '३ मध्ये {n} चरण',
   'Send code': 'कोड पठाउनुहोस्',
-  'If an account uses this email, we sent a code to it.':
-      'यो इमेलको खाता छ भने त्यसमा कोड पठाइएको छ।',
   'Code from the email': 'इमेलमा आएको कोड',
   'Enter the code from the email': 'इमेलमा आएको कोड लेख्नुहोस्',
   'The code has 6 digits': 'कोडमा ६ अङ्क हुन्छन्',

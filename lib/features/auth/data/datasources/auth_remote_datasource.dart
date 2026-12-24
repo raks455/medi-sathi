@@ -20,6 +20,9 @@ abstract class AuthRemoteDataSource {
   /// Emails a reset code. The server answers the same whether or not the
   /// email has an account.
   Future<void> forgotPassword(String email);
+
+  /// Checks the code without using it up.
+  Future<void> verifyResetCode({required String email, required String code});
   Future<void> resetPassword({
     required String email,
     required String code,
@@ -76,6 +79,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<void> forgotPassword(String email) =>
       _post(ApiConstants.forgotPassword, {'email': email});
+
+  @override
+  Future<void> verifyResetCode({required String email, required String code}) =>
+      _post(ApiConstants.verifyResetCode, {'email': email, 'code': code});
 
   @override
   Future<void> resetPassword({
