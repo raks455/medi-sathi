@@ -293,4 +293,33 @@ const Map<String, String> neMedicine = {
   'Medicine list saved to your phone': 'औषधिको सूची तपाईंको फोनमा सेभ भयो',
   'Open': 'खोल्नुहोस्',
   'Could not save the medicine list.': 'औषधिको सूची सेभ गर्न सकिएन।',
+
+  // ---- medicine assistant ----
+  'Health assistant': 'स्वास्थ्य सहायक',
+  'Medicines, health questions and app help':
+      'औषधि, स्वास्थ्यका प्रश्न र एपबारे मद्दत',
+  'Hi! How can I help?': 'नमस्ते! म कसरी मद्दत गर्न सक्छु?',
+  'Ask about your medicines, health terms like BMI or blood pressure, or how to use MediSathi. You can write in English or Nepali.':
+      'आफ्ना औषधि, BMI वा रक्तचाप जस्ता स्वास्थ्यका कुरा, वा MediSathi कसरी चलाउने भनेर सोध्नुहोस्। अङ्ग्रेजी वा नेपाली दुवैमा लेख्न सक्नुहुन्छ।',
+  'Not medical advice. Answers come only from trusted health documents. Always follow your doctor or pharmacist. In an emergency, call 102 or go to the nearest hospital.':
+      'यो चिकित्सकीय सल्लाह होइन। उत्तर विश्वसनीय स्वास्थ्य कागजातबाट मात्र आउँछ। सधैँ आफ्नो डाक्टर वा फार्मेसीको सल्लाह मान्नुहोस्। आपत्कालमा 102 मा फोन गर्नुहोस् वा नजिकको अस्पताल जानुहोस्।',
+  'What are the side effects of amlodipine?':
+      'एम्लोडिपिन (amlodipine) का नराम्रो असर के-के हुन्?',
+  'What is BMI and what do the numbers mean?':
+      'BMI भनेको के हो र यसका अङ्कले के जनाउँछन्?',
+  'What do my blood pressure numbers mean?':
+      'मेरो रक्तचाप (blood pressure) का अङ्कले के जनाउँछन्?',
+  'Can I take ibuprofen with losartan?':
+      'लोसार्टन (losartan) खाँदा आइबुप्रोफेन (ibuprofen) खान मिल्छ?',
+  'How much water should I drink a day?': 'दिनमा कति पानी पिउनुपर्छ?',
+  'Why am I not getting reminders?': 'मलाई रिमाइन्डर किन आइरहेको छैन?',
+  'Ask about your medicines, health terms like BMI or blood pressure, or how to use MediSathi. Answers come from trusted documents.':
+      'आफ्ना औषधि, BMI वा रक्तचाप जस्ता स्वास्थ्यका कुरा, वा MediSathi कसरी चलाउने भनेर सोध्नुहोस्। उत्तर विश्वसनीय कागजातबाट आउँछ।',
+  'Sources': 'स्रोत',
+  'Not found in the trusted documents. Please ask a pharmacist or doctor.':
+      'विश्वसनीय कागजातमा भेटिएन। कृपया फार्मेसी वा डाक्टरलाई सोध्नुहोस्।',
+  'Searching…': 'खोज्दै…',
+  'Type your question': 'आफ्नो प्रश्न लेख्नुहोस्',
+  'Send': 'पठाउनुहोस्',
+  'New chat': 'नयाँ कुराकानी',
 };

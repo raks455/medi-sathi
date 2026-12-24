@@ -2,7 +2,7 @@ class ApiConstants {
   ApiConstants._();
 
   static const baseUrl = 'https://medisathi-c41p.onrender.com';
- // static const baseUrl = 'http://127.0.0.1:8000';
+  //static const baseUrl = 'http://192.168.1.70:8000';
   static const _api = '/api/v1';
 
   // Auth
@@ -74,6 +74,9 @@ static const testNotification="$_api/notifications/test";
   static const pregnancy = '$_api/pregnancy';
 
   static const feedback = '$_api/feedback';
+
+  /// Medicine assistant: answers from trusted documents (POST).
+  static const assistantAsk = '$_api/assistant/ask';
 
   /// My name and health details (GET / PUT).
   static const profile = '$_api/profile';

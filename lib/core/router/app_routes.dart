@@ -21,6 +21,7 @@ class AppRoutes {
   static const pregnancyTracker = '/pregnancy-tracker';
   static const water = '/water';
   static const fasting = '/fasting';
+  static const medicineAssistant = '/medicine-assistant';
 
   static const home = '/';
   static const notifications = '/notifications';

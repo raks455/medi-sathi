@@ -14,6 +14,9 @@ import '../../features/health_records/data/health_records_remote_datasource.dart
 import '../../features/health_records/data/health_records_repository_impl.dart';
 import '../../features/health_records/domain/health_records_repository.dart';
 import '../../features/health_records/presentation/cubit/health_records_cubit.dart';
+import '../../features/medicine_assistant/data/medicine_assistant_repository_impl.dart';
+import '../../features/medicine_assistant/domain/assistant_chat.dart';
+import '../../features/medicine_assistant/presentation/cubit/medicine_assistant_cubit.dart';
 import '../../features/wellness/data/wellness_repository_impl.dart';
 import '../../features/wellness/domain/wellness.dart';
 import '../../features/wellness/presentation/cubit/wellness_cubits.dart';
@@ -223,6 +226,15 @@ Future<void> init() async {
   sl.registerLazySingleton<HealthRecordsRepository>(
       () => HealthRecordsRepositoryImpl(sl()));
   sl.registerFactory(() => HealthRecordsCubit(sl()));
+
+  // ---------- Medicine assistant ----------
+  sl.registerLazySingleton(() => MedicineAssistantRemoteDataSource(sl()));
+  sl.registerLazySingleton<MedicineAssistantRepository>(
+      () => MedicineAssistantRepositoryImpl(sl()));
+  sl.registerFactory(() => MedicineAssistantCubit(
+        sl(),
+        language: () => L10n.current.code,
+      ));
 
   // ---------- Vitals and mood ----------
   sl.registerLazySingleton(() => WellnessRemoteDataSource(sl()));

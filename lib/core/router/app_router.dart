@@ -21,6 +21,8 @@ import '../../features/medication/presentation/bloc/prescription_scan_bloc.dart'
 import '../../features/medication/presentation/pages/medication_form_page.dart';
 import '../../features/medication/presentation/pages/medications_page.dart';
 import '../../features/medication/presentation/pages/scan_medicine_page.dart';
+import '../../features/medicine_assistant/presentation/cubit/medicine_assistant_cubit.dart';
+import '../../features/medicine_assistant/presentation/pages/medicine_assistant_page.dart';
 import '../../features/notification/presentation/bloc/notifications_bloc.dart';
 import '../../features/notification/presentation/pages/notifications_page.dart';
 import '../../features/onboarding/presentation/bloc/onboarding_bloc.dart';
@@ -135,6 +137,13 @@ class AppRouter {
         builder: (context, state) => BlocProvider.value(
           value: sl<FastingCubit>()..load(),
           child: const FastingTrackerPage(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.medicineAssistant,
+        builder: (context, state) => BlocProvider(
+          create: (_) => sl<MedicineAssistantCubit>(),
+          child: const MedicineAssistantPage(),
         ),
       ),
       GoRoute(

@@ -20,6 +20,7 @@ import '../../../notification/data/services/push_notification_service.dart';
 import '../../../notification/presentation/bloc/notifications_bloc.dart';
 import '../../../reminder/presentation/bloc/reminder_bloc.dart';
 import '../../../medication/presentation/widgets/medicine_details_sheet.dart';
+import '../../../medicine_assistant/presentation/widgets/assistant_button.dart';
 import '../../../reminder/presentation/bloc/dose_history_bloc.dart';
 import '../../../reminder/presentation/widgets/dose_timing_card.dart';
 import '../../../reminder/presentation/widgets/dose_tile.dart';
@@ -118,6 +119,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             ],
           ),
           actions: [
+            AssistantButton(
+              key: AppTourKeys.assistantButton,
+              onPressed: () => context.push(AppRoutes.medicineAssistant),
+            ),
+            const SizedBox(width: 2),
             BlocBuilder<NotificationsBloc, NotificationsState>(
               buildWhen: (p, c) => p.unreadCount != c.unreadCount,
               builder: (context, state) => IconButton(

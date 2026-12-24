@@ -12,6 +12,7 @@ class AppTourKeys {
   static final historyTab = GlobalKey(debugLabel: 'tour-history-tab');
   static final profileTab = GlobalKey(debugLabel: 'tour-profile-tab');
   static final notificationsButton = GlobalKey(debugLabel: 'tour-bell');
+  static final assistantButton = GlobalKey(debugLabel: 'tour-assistant');
   static final profileMenuButton = GlobalKey(debugLabel: 'tour-profile-menu');
 }
 
@@ -57,6 +58,14 @@ class AppTour {
           icon: Icons.notifications_rounded,
           title: 'Notifications',
           body: 'Dose reminders and refill alerts are collected here.',
+        ),
+        TourStep(
+          target: AppTourKeys.assistantButton,
+          icon: Icons.smart_toy_rounded,
+          title: 'Health assistant',
+          body: 'Ask about your medicines, health terms like BMI or blood '
+              'pressure, or how to use MediSathi. Answers come from '
+              'trusted documents.',
         ),
         TourStep(
           target: AppTourKeys.medicineTab,
